@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi Rutina</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0A0A0A;
+    --surface: #171717;
+    --surface-2: #212121;
+    --border: #2E2E2E;
+    --coral: #E5383B;
+    --gold: #FFD166;
+    --mint: #6EE7B7;
+    --text: #F2F1F8;
+    --muted: #9698B8;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: radial-gradient(ellipse at top, #1a1a1a 0%, var(--bg) 55%);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    padding:32px 20px 80px;
+  }
+  .wrap{max-width:880px;margin:0 auto;}
+  h1,h2,h3{font-family:'Space Grotesk',sans-serif;margin:0;}
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--coral);
+    margin-bottom:6px;
+  }
+
+  /* ---------- HERO / DAY TIMELINE ---------- */
+  .hero{
+    background:linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%);
+    border:1px solid var(--border);
+    border-radius:20px;
+    padding:28px 28px 22px;
+    margin-bottom:24px;
+  }
+  .hero-top{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:26px;}
+  .hero-top h1{font-size:26px;font-weight:600;}
+  .hero-date{color:var(--muted);font-size:14px;margin-top:4px;}
+  .today-pct{
+    font-family:'JetBrains Mono',monospace;
+    font-size:34px;font-weight:700;color:var(--gold);
+    text-align:right;line-height:1;
+  }
+  .today-pct span{display:block;font-size:11px;color:var(--muted);font-weight:400;letter-spacing:.08em;text-transform:uppercase;margin-top:4px;}
+
+  .timeline{position:relative;height:64px;margin:0 4px;}
+  .timeline-track{
+    position:absolute;top:26px;left:0;right:0;height:8px;border-radius:8px;
+    background:linear-gradient(90deg,
+      #151515 0%, #2a2a2a 12%,
+      #3d3d3d 22%, var(--coral) 38%, var(--gold) 52%,
+      var(--coral) 68%, #3d3d3d 82%, #2a2a2a 92%, #151515 100%);
+    overflow:hidden;
+  }
+  .timeline-fill{position:absolute;top:0;left:0;bottom:0;background:rgba(20,22,43,.72);}
+  .timeline-marker{
+    position:absolute;top:14px;width:28px;height:28px;margin-left:-14px;
+    display:flex;align-items:center;justify-content:center;font-size:16px;
+    background:var(--bg);border:2px solid var(--gold);border-radius:50%;
+    box-shadow:0 0 12px rgba(255,209,102,.5);
+  }
+  .timeline-labels{position:absolute;top:44px;left:0;right:0;display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+
+  /* ---------- SECTIONS ---------- */
+  .section{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:22px 22px 20px;
+    margin-bottom:20px;
+  }
+  .section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+  .section-head h2{font-size:18px;font-weight:600;}
+  .section-sub{color:var(--muted);font-size:13px;margin-top:2px;}
+  .streak{
+    font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--mint);
+    background:rgba(110,231,183,.1);border:1px solid rgba(110,231,183,.3);
+    padding:4px 10px;border-radius:20px;white-space:nowrap;
+  }
+
+  .item-row{
+    display:flex;align-items:center;gap:12px;
+    padding:11px 4px;border-bottom:1px solid var(--border);
+  }
+  .item-row:last-child{border-bottom:none;}
+  .checkbox{
+    width:22px;height:22px;min-width:22px;border-radius:7px;border:2px solid var(--muted);
+    cursor:pointer;display:flex;align-items:center;justify-content:center;
+    transition:.15s;background:transparent;
+  }
+  .checkbox.done{background:var(--mint);border-color:var(--mint);}
+  .checkbox.done::after{content:'✓';color:#0d3b2e;font-size:14px;font-weight:700;}
+  .item-title{flex:1;font-size:15px;}
+  .item-title.done{color:var(--muted);text-decoration:line-through;}
+  .item-meta{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);white-space:nowrap;}
+  .del-btn{
+    background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;
+    opacity:.5;transition:.15s;padding:4px 6px;
+  }
+  .del-btn:hover{opacity:1;color:var(--coral);}
+
+  .add-row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;}
+  .add-row input, .add-row select{
+    background:var(--surface-2);border:1px solid var(--border);color:var(--text);
+    border-radius:10px;padding:10px 12px;font-family:'Inter',sans-serif;font-size:14px;
+  }
+  .add-row input[type=text]{flex:1;min-width:140px;}
+  .add-row input:focus,.add-row select:focus{outline:2px solid var(--coral);outline-offset:1px;}
+  .btn{
+    background:var(--coral);color:#FFFFFF;border:none;border-radius:10px;
+    padding:10px 16px;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:14px;
+    cursor:pointer;transition:.15s;
+  }
+  .btn:hover{background:var(--gold);}
+  .btn:focus-visible, .checkbox:focus-visible, .del-btn:focus-visible, .tab:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
+
+  .empty{color:var(--muted);font-size:14px;padding:14px 4px;font-style:italic;}
+
+  .progress-bar{height:6px;border-radius:4px;background:var(--surface-2);overflow:hidden;margin-top:2px;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--coral),var(--gold));transition:width .3s;}
+
+  /* workout tabs */
+  .tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:16px;padding-bottom:4px;}
+  .tab{
+    font-family:'JetBrains Mono',monospace;font-size:12px;white-space:nowrap;
+    background:var(--surface-2);border:1px solid var(--border);color:var(--muted);
+    padding:8px 14px;border-radius:20px;cursor:pointer;transition:.15s;
+  }
+  .tab.active{background:var(--coral);color:#FFFFFF;border-color:var(--coral);font-weight:600;}
+  .ex-meta-input{width:52px;}
+
+  .loading{color:var(--muted);text-align:center;padding:40px;font-family:'JetBrains Mono',monospace;font-size:13px;}
+  .reset-link{
+    display:block;text-align:center;margin-top:28px;color:var(--muted);
+    font-size:12px;font-family:'JetBrains Mono',monospace;text-decoration:underline;cursor:pointer;background:none;border:none;
+  }
+  @media (max-width:520px){
+    .today-pct{font-size:26px;}
+    .hero-top{flex-direction:column;}
+    .today-pct{text-align:left;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <div class="loading" id="loading">Cargando tu rutina...</div>
+</div>
+
+<script>
+const TZ = 'America/Bogota';
+const STORE_KEY = 'app-data-v1';
+
+function todayStr(){
+  return new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+}
+function nowInTZ(){
+  const parts = new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',minute:'numeric',hour12:false}).formatToParts(new Date());
+  const h = parseInt(parts.find(p=>p.type==='hour').value,10);
+  const m = parseInt(parts.find(p=>p.type==='minute').value,10);
+  return h + m/60;
+}
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+
+function getWeekKey(){
+  // Monday's date (YYYY-MM-DD) of the current week, based on Bogota time
+  const d = new Date(todayStr()+'T12:00:00');
+  const dow = d.getDay(); // 0 Sun, 1 Mon ... 6 Sat
+  const diffToMonday = (dow === 0) ? 6 : dow - 1;
+  d.setDate(d.getDate() - diffToMonday);
+  return d.toISOString().slice(0,10);
+}
+
+let data = { pendientesDays: [], pendientesWeek: null, dailyTasks: [], workoutDays: [] };
+let activeWorkoutTab = 0;
+let activePendienteTab = 0;
+
+const DEFAULT_DAYS = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+
+function ex(name, sets, reps){ return {id:uid(), name, sets, reps, done:false}; }
+
+const DEFAULT_WORKOUT = [
+  { name:'Lunes', label:'Empuje (Pecho, hombros y tríceps)', rest:false, exercises:[
+    ex('Flexiones clásicas','4','8-15'),
+    ex('Press militar con mancuerna (un brazo)','3','8-12'),
+    ex('Elevaciones laterales','3','12-15'),
+    ex('Fondos en silla (bench dips)','3','10-15'),
+    ex('Extensión de tríceps por encima de la cabeza','3','10-15'),
+  ]},
+  { name:'Martes', label:'Piernas + Abdomen', rest:false, exercises:[
+    ex('Sentadilla búlgara','4','10-15 por pierna'),
+    ex('Peso muerto rumano a una pierna','3','10-12'),
+    ex('Zancadas caminando o en el sitio','3','12 por pierna'),
+    ex('Elevaciones de gemelos','4','15-20'),
+    ex('Plancha','3','30-60 seg'),
+    ex('Elevaciones de piernas','3','12-15'),
+  ]},
+  { name:'Miércoles', label:'Descanso', rest:true, exercises:[] },
+  { name:'Jueves', label:'Espalda + Bíceps + Antebrazo', rest:false, exercises:[
+    ex('Remo con mancuerna (un brazo)','4','10-15'),
+    ex('Remo inclinado con pausa','3','10-12'),
+    ex('Curl de bíceps','3','10-15'),
+    ex('Curl martillo','3','10-12'),
+    ex('Farmer Carry (caminar sujetando la mancuerna)','3','30-45 seg por lado'),
+  ]},
+  { name:'Viernes', label:'Torso completo + Abdomen', rest:false, exercises:[
+    ex('Flexiones con pies elevados (o normales)','3','8-12'),
+    ex('Press militar con mancuerna','3','10-12'),
+    ex('Remo con mancuerna','3','10-12'),
+    ex('Elevaciones laterales','2','15-20'),
+    ex('Curl de bíceps','2','12-15'),
+    ex('Extensión de tríceps','2','12-15'),
+    ex('Crunch o bicicleta abdominal','3','20'),
+    ex('Plancha lateral','2','30-45 seg por lado'),
+  ]},
+  { name:'Sábado', label:'Libre', rest:true, exercises:[] },
+  { name:'Domingo', label:'Libre', rest:true, exercises:[] },
+];
+
+async function loadAll(){
+  try{
+    const res = await window.storage.get(STORE_KEY, false);
+    if(res && res.value) data = JSON.parse(res.value);
+  }catch(e){ /* no data yet */ }
+  if(!data.pendientesDays || data.pendientesDays.length===0){
+    data.pendientesDays = DEFAULT_DAYS.map(d=>({name:d, items:[]}));
+  }
+  const currentWeek = getWeekKey();
+  if(data.pendientesWeek !== currentWeek){
+    data.pendientesDays = DEFAULT_DAYS.map(d=>({name:d, items:[]}));
+    data.pendientesWeek = currentWeek;
+    await saveData();
+  }
+  if(!data.dailyTasks) data.dailyTasks = [];
+  data.dailyTasks.forEach(t=>{ if(typeof t.done === 'undefined') t.done = false; });
+  if(!data.workoutDays || data.workoutDays.length===0){
+    data.workoutDays = JSON.parse(JSON.stringify(DEFAULT_WORKOUT));
+  }
+  data.workoutDays.forEach(d=>{ d.exercises.forEach(e=>{ if(typeof e.done === 'undefined') e.done = false; }); });
+}
+
+async function saveData(){
+  try{ await window.storage.set(STORE_KEY, JSON.stringify(data), false); }
+  catch(e){ console.error('Error guardando datos', e); }
+}
+
+function currentWorkoutDayIndex(){
+  const jsDay = new Date(new Intl.DateTimeFormat('en-US',{timeZone:TZ}).format(new Date())).getDay(); // fallback
+  const parts = new Intl.DateTimeFormat('en-US',{timeZone:TZ,weekday:'long'}).format(new Date());
+  const idx = DEFAULT_DAYS.findIndex(d=>d.toLowerCase().startsWith(translateWeekday(parts).toLowerCase().slice(0,3)));
+  return idx>=0?idx:0;
+}
+function translateWeekday(en){
+  const map={monday:'Lunes',tuesday:'Martes',wednesday:'Miércoles',thursday:'Jueves',friday:'Viernes',saturday:'Sábado',sunday:'Domingo'};
+  return map[en.toLowerCase()]||'Lunes';
+}
+
+function render(){
+  const app = document.getElementById('app');
+  const hour = nowInTZ();
+  const pct = clampPct(hour);
+  const dateLabel = new Intl.DateTimeFormat('es-CO',{timeZone:TZ,weekday:'long',day:'numeric',month:'long'}).format(new Date());
+
+  const totalItemsToday = data.dailyTasks.length + totalExercisesToday();
+  const doneItemsToday = data.dailyTasks.filter(t=>t.done).length + (data.workoutDays[activeTodayIndex()] ? data.workoutDays[activeTodayIndex()].exercises.filter(e=>e.done).length : 0);
+  const todayPct = totalItemsToday>0 ? Math.round(doneItemsToday/totalItemsToday*100) : 0;
+
+  app.innerHTML = `
+    <div class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="eyebrow">Hoy</div>
+          <h1>${capitalize(dateLabel)}</h1>
+          <div class="hero-date">${greeting(hour)}</div>
+        </div>
+        <div class="today-pct">${totalItemsToday>0?todayPct+'%':'—'}<span>completado hoy</span></div>
+      </div>
+      <div class="timeline">
+        <div class="timeline-track">
+          <div class="timeline-fill" style="left:${pct}%;"></div>
+        </div>
+        <div class="timeline-marker" style="left:${pct}%;">${hour>=6 && hour<18 ? '☀️':'🌙'}</div>
+        <div class="timeline-labels">
+          <span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>12am</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="pendientes-section">
+      <div class="section-head">
+        <div>
+          <h2>Pendientes</h2>
+          <div class="section-sub">Lo que tienes que hacer cada día · se vacía cada lunes</div>
+        </div>
+      </div>
+      <div class="tabs" id="pendientes-tabs"></div>
+      <div id="pendientes-list"></div>
+      <div class="add-row">
+        <input type="text" id="pendiente-input" placeholder="Nuevo pendiente para este día... (ej: Pagar el arriendo)">
+        <button class="btn" id="pendiente-add-btn">Añadir</button>
+      </div>
+    </div>
+
+    <div class="section" id="tasks-section">
+      <div class="section-head">
+        <div>
+          <h2>Tareas diarias</h2>
+          <div class="section-sub">Cosas que quieres hacer todos los días · las desmarcas tú cuando quieras</div>
+        </div>
+      </div>
+      <div id="tasks-list"></div>
+      <div class="add-row">
+        <input type="text" id="task-input" placeholder="Nueva tarea diaria... (ej: Tomar 2L de agua)">
+        <button class="btn" id="task-add-btn">Añadir</button>
+      </div>
+    </div>
+
+    <div class="section" id="workout-section">
+      <div class="section-head">
+        <div>
+          <h2>Entrenamiento</h2>
+          <div class="section-sub">Tu rutina semanal por día</div>
+        </div>
+      </div>
+      <div class="tabs" id="workout-tabs"></div>
+      <div id="workout-list"></div>
+      <div class="add-row">
+        <input type="text" id="ex-name-input" placeholder="Ejercicio (ej: Sentadillas)">
+        <input type="text" class="ex-meta-input" id="ex-sets-input" placeholder="Series">
+        <input type="text" class="ex-meta-input" id="ex-reps-input" placeholder="Reps">
+        <button class="btn" id="ex-add-btn">Añadir</button>
+      </div>
+    </div>
+
+  `;
+
+  renderPendientes();
+  renderTasks();
+  renderWorkout();
+
+  document.getElementById('pendiente-add-btn').onclick = addPendiente;
+  document.getElementById('pendiente-input').addEventListener('keydown', e=>{ if(e.key==='Enter') addPendiente(); });
+  document.getElementById('task-add-btn').onclick = addTask;
+  document.getElementById('task-input').addEventListener('keydown', e=>{ if(e.key==='Enter') addTask(); });
+  document.getElementById('ex-add-btn').onclick = addExercise;
+}
+
+function clampPct(hour){
+  return Math.max(0, Math.min(100, (hour/24)*100));
+}
+function greeting(hour){
+  if(hour<5) return 'Aún es de madrugada. Un buen momento para descansar.';
+  if(hour<12) return 'Buenos días. Arranca el día con tus tareas.';
+  if(hour<18) return 'Buenas tardes. Vas a la mitad del día.';
+  return 'Buenas noches. Cierra el día revisando tu progreso.';
+}
+function capitalize(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+function totalExercisesToday(){
+  const d = data.workoutDays[activeTodayIndex()];
+  return d ? d.exercises.length : 0;
+}
+function activeTodayIndex(){
+  const parts = new Intl.DateTimeFormat('en-US',{timeZone:TZ,weekday:'long'}).format(new Date());
+  const name = translateWeekday(parts);
+  const idx = data.workoutDays.findIndex(d=>d.name===name);
+  return idx>=0?idx:0;
+}
+
+function renderPendientes(){
+  const tabsEl = document.getElementById('pendientes-tabs');
+  tabsEl.innerHTML = data.pendientesDays.map((d,i)=>`
+    <button class="tab ${i===activePendienteTab?'active':''}" data-i="${i}">${d.name}</button>
+  `).join('');
+  tabsEl.querySelectorAll('.tab').forEach(t=>{
+    t.onclick = ()=>{ activePendienteTab = parseInt(t.dataset.i,10); renderPendientesList(); tabsEl.querySelectorAll('.tab').forEach(x=>x.classList.remove('active')); t.classList.add('active'); };
+  });
+  renderPendientesList();
+}
+
+function renderPendientesList(){
+  const list = document.getElementById('pendientes-list');
+  const day = data.pendientesDays[activePendienteTab];
+  if(!day || day.items.length===0){
+    list.innerHTML = '<div class="empty">Sin pendientes para este día. Añade uno abajo.</div>';
+    return;
+  }
+  list.innerHTML = day.items.map(p=>`
+    <div class="item-row">
+      <div class="checkbox ${p.done?'done':''}" data-id="${p.id}" role="checkbox" aria-checked="${p.done}" tabindex="0"></div>
+      <div class="item-title ${p.done?'done':''}">${escapeHtml(p.title)}</div>
+      <button class="del-btn" data-id="${p.id}" aria-label="Eliminar pendiente">✕</button>
+    </div>
+  `).join('');
+  list.querySelectorAll('.checkbox').forEach(cb=>{
+    cb.onclick = ()=>togglePendiente(cb.dataset.id);
+    cb.onkeydown = e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); togglePendiente(cb.dataset.id); } };
+  });
+  list.querySelectorAll('.del-btn').forEach(b=>{ b.onclick = ()=>deletePendiente(b.dataset.id); });
+}
+
+async function addPendiente(){
+  const input = document.getElementById('pendiente-input');
+  const title = input.value.trim();
+  if(!title) return;
+  data.pendientesDays[activePendienteTab].items.push({id:uid(), title, done:false});
+  input.value='';
+  await saveData();
+  renderPendientesList();
+}
+async function togglePendiente(id){
+  const day = data.pendientesDays[activePendienteTab];
+  const p = day.items.find(x=>x.id===id);
+  if(p){ p.done = !p.done; await saveData(); renderPendientesList(); }
+}
+async function deletePendiente(id){
+  const day = data.pendientesDays[activePendienteTab];
+  day.items = day.items.filter(x=>x.id!==id);
+  await saveData();
+  renderPendientesList();
+}
+
+function renderTasks(){
+  const list = document.getElementById('tasks-list');
+  if(data.dailyTasks.length===0){
+    list.innerHTML = '<div class="empty">Aún no tienes tareas diarias. Añade la primera abajo.</div>';
+    return;
+  }
+  list.innerHTML = data.dailyTasks.map(t=>{
+    const done = !!t.done;
+    return `
+    <div class="item-row">
+      <div class="checkbox ${done?'done':''}" data-id="${t.id}" role="checkbox" aria-checked="${done}" tabindex="0"></div>
+      <div class="item-title ${done?'done':''}">${escapeHtml(t.title)}</div>
+      <button class="del-btn" data-id="${t.id}" aria-label="Eliminar tarea">✕</button>
+    </div>`;
+  }).join('');
+  list.querySelectorAll('.checkbox').forEach(cb=>{
+    cb.onclick = ()=>toggleTask(cb.dataset.id);
+    cb.onkeydown = e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); toggleTask(cb.dataset.id); } };
+  });
+  list.querySelectorAll('.del-btn').forEach(b=>{ b.onclick = ()=>deleteTask(b.dataset.id); });
+}
+
+async function addTask(){
+  const input = document.getElementById('task-input');
+  const title = input.value.trim();
+  if(!title) return;
+  data.dailyTasks.push({id:uid(), title, done:false});
+  input.value='';
+  await saveData();
+  render();
+}
+async function toggleTask(id){
+  const t = data.dailyTasks.find(x=>x.id===id);
+  if(t){ t.done = !t.done; await saveData(); }
+  render();
+}
+async function deleteTask(id){
+  data.dailyTasks = data.dailyTasks.filter(x=>x.id!==id);
+  await saveData();
+  render();
+}
+
+function renderWorkout(){
+  const tabsEl = document.getElementById('workout-tabs');
+  tabsEl.innerHTML = data.workoutDays.map((d,i)=>`
+    <button class="tab ${i===activeWorkoutTab?'active':''}" data-i="${i}" title="${escapeHtml(d.label||'')}">${d.name}</button>
+  `).join('');
+  tabsEl.querySelectorAll('.tab').forEach(t=>{
+    t.onclick = ()=>{ activeWorkoutTab = parseInt(t.dataset.i,10); renderWorkoutList(); tabsEl.querySelectorAll('.tab').forEach(x=>x.classList.remove('active')); t.classList.add('active'); };
+  });
+  renderWorkoutList();
+}
+
+function renderWorkoutList(){
+  const listEl = document.getElementById('workout-list');
+  const day = data.workoutDays[activeWorkoutTab];
+  const label = day && day.label ? `<div class="section-sub" style="margin-bottom:12px;">${escapeHtml(day.label)}</div>` : '';
+  if(!day || day.exercises.length===0){
+    if(day && day.rest){
+      listEl.innerHTML = label + '<div class="empty">💤 Día de descanso. Añade un ejercicio abajo si quieres cambiarlo.</div>';
+    }else{
+      listEl.innerHTML = label + '<div class="empty">Sin ejercicios para este día. Añade uno abajo.</div>';
+    }
+    return;
+  }
+  listEl.innerHTML = label + day.exercises.map(ex=>{
+    const done = !!ex.done;
+    return `
+    <div class="item-row">
+      <div class="checkbox ${done?'done':''}" data-id="${ex.id}" role="checkbox" aria-checked="${done}" tabindex="0"></div>
+      <div class="item-title ${done?'done':''}">${escapeHtml(ex.name)}</div>
+      <div class="item-meta">${ex.sets?escapeHtml(ex.sets)+'x':''}${ex.reps?escapeHtml(ex.reps):''}</div>
+      <button class="del-btn" data-id="${ex.id}" aria-label="Eliminar ejercicio">✕</button>
+    </div>`;
+  }).join('');
+  listEl.querySelectorAll('.checkbox').forEach(cb=>{
+    cb.onclick = ()=>toggleExercise(cb.dataset.id);
+    cb.onkeydown = e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); toggleExercise(cb.dataset.id); } };
+  });
+  listEl.querySelectorAll('.del-btn').forEach(b=>{ b.onclick = ()=>deleteExercise(b.dataset.id); });
+}
+
+async function addExercise(){
+  const nameInput = document.getElementById('ex-name-input');
+  const setsInput = document.getElementById('ex-sets-input');
+  const repsInput = document.getElementById('ex-reps-input');
+  const name = nameInput.value.trim();
+  if(!name) return;
+  data.workoutDays[activeWorkoutTab].exercises.push({id:uid(), name, sets:setsInput.value.trim(), reps:repsInput.value.trim(), done:false});
+  nameInput.value=''; setsInput.value=''; repsInput.value='';
+  await saveData();
+  render();
+}
+async function toggleExercise(id){
+  const day = data.workoutDays[activeWorkoutTab];
+  const e = day.exercises.find(x=>x.id===id);
+  if(e){ e.done = !e.done; await saveData(); }
+  render();
+}
+async function deleteExercise(id){
+  data.workoutDays.forEach(d=>{ d.exercises = d.exercises.filter(x=>x.id!==id); });
+  await saveData();
+  render();
+}
+
+function escapeHtml(s){
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+(async function init(){
+  await loadAll();
+  activePendienteTab = activeTodayIndex();
+  activeWorkoutTab = activeTodayIndex();
+  render();
+  setInterval(render, 60000);
+})();
+</script>
+</body>
+</html>
